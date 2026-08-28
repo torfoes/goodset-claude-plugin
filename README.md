@@ -60,8 +60,10 @@ conversations.
 ## Submit
 
 The public listing target is the Anthropic community marketplace
-(`anthropics/claude-plugins-community`). Listing copy and reviewer test cases live in
-`review/`; the release process (validation, OAuth verification, tagging, submission
-forms, SHA pinning) is documented in `docs/integrations/claude-code-plugin.md`. Record
-every release in `CHANGELOG.md` and bump the manifest `version` — installed users only
-receive updates on a version bump.
+(`anthropics/claude-plugins-community`), submitted against the public distribution mirror
+`torfoes/goodset-claude-plugin` (this package published at the repo root by
+`.github/workflows/publish-claude-plugin.yml` on `claude-plugin-v*` tags). Listing copy
+and reviewer test cases live in `review/`; the release process (validation, OAuth
+verification, tagging, submission forms, SHA pinning) is documented in
+`docs/integrations/claude-code-plugin.md`. Record every release in `CHANGELOG.md` and
+bump the manifest `version` — installed users only receive updates on a version bump.
