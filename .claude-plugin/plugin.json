@@ -1,0 +1,23 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "goodset",
+  "displayName": "GoodSet",
+  "version": "1.0.0",
+  "description": "Track, resume, finish, and recall strength workouts with GoodSet.",
+  "author": {
+    "name": "GoodSet",
+    "url": "https://goodset.app"
+  },
+  "homepage": "https://goodset.app",
+  "license": "MIT",
+  "repository": "https://github.com/torfoes/goodset-claude-plugin",
+  "keywords": [
+    "strength training",
+    "workout tracking",
+    "fitness",
+    "exercise history"
+  ],
+  "skills": [
+    "./skills/track-workout"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "display_name": "GoodSet",
+  "short_description": "Track and recall workouts",
+  "long_description": "Track completed strength sets, view your current workout, and recall workout history with GoodSet.",
+  "developer_name": "GoodSet",
+  "category": "Health & Fitness",
+  "capabilities": [
+    "Track completed strength sets",
+    "View the current workout",
+    "Recall workout history and progress"
+  ],
+  "website_url": "https://goodset.app",
+  "support_url": "https://goodset.app/support",
+  "privacy_policy_url": "https://goodset.app/privacy",
+  "terms_of_service_url": "https://goodset.app/terms",
+  "submission_channels": [
+    "https://platform.claude.com/plugins/submit",
+    "https://claude.ai/admin-settings/directory/submissions/plugins/new"
+  ],
+  "distribution": {
+    "marketplace": "anthropics/claude-plugins-community",
+    "source_repository": "https://github.com/torfoes/goodset",
+    "plugin_path": "plugins/anthropic/goodset"
+  }
+}
