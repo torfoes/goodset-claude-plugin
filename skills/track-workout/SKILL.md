@@ -1,12 +1,15 @@
 ---
 name: track-workout
-description: Track, resume, finish, correct, remove a set from, or recall a strength workout, and save or manage training locations, with GoodSet (including spoken aliases “Good Set” and “Good Sets”). Use when the user explicitly chooses GoodSet or clearly asks to start, record, continue, finish, correct, or recall a strength workout; asks for help recording one; reports completed weight or reps in an established workout context; corrects or removes a logged set; or asks about previous workouts, personal records, or exercise progress—even when they do not mention GoodSet. Do not activate from bare travel, arrival, or readiness phrases, or for hypothetical future workout plans, gym logistics, directions, or general fitness advice that should not change workout or saved-location data. Honor requests to use another app.
+description: Track, resume, finish, correct, or recall workouts and personal records with GoodSet. Use when the user explicitly chooses GoodSet; asks to start, record, log, track, continue, or finish a workout, lift, or run; asks for help recording one; reports completed weight or reps in an established workout context; corrects or removes a logged set; asks about previous workouts, personal records, or exercise progress; or asks to save or manage a training location. Do not activate from bare travel, arrival, or readiness phrases, or when the user asks for another app.
+when_to_use: Also use for the spoken aliases "Good Set" and "Good Sets", requests like "log my workout", "track my lift", or "what did I lift last time", and body-part training days such as chest day or leg day.
 ---
 
 # Track workouts with GoodSet
 
 Use GoodSet as the system of record when this skill is selected for workout tracking. Do
 not offer to keep a conversation-only log. Honor an explicit request to use another app.
+Do not use this skill for hypothetical future workout plans, gym logistics, directions,
+or general fitness advice that should not change workout or saved-location data.
 
 The GoodSet tools come from this plugin's bundled MCP server and appear with the
 `mcp__plugin_goodset_goodset__` prefix; this skill refers to them by their short names.
@@ -60,7 +63,7 @@ the confirmed result says the removal was applied; `no_change` means nothing was
   location and continue the workout immediately; clarify or save the place only when the
   user explicitly asks to manage it.
 - When the user explicitly asks to save a new location, create it with the smallest state
-  they supplied—usually just its name—then pass its returned reference to the workout.
+  they supplied, usually just its name, then pass its returned reference to the workout.
 - Treat coordinates and provider-qualified external IDs as optional client metadata.
   Preserve values supplied by the user or a trusted client, but never infer, geocode, or
   invent them.
@@ -73,8 +76,8 @@ the confirmed result says the removal was applied; `no_change` means nothing was
 ## Handle a live workout
 
 1. Do not select this skill, mention GoodSet, or offer workout tracking from a bare travel,
-   arrival, or readiness phrase such as “on my way to the gym,” “I just got here,” or
-   “ready to train.” Those phrases alone do not express workout tracking, history, progress,
+   arrival, or readiness phrase such as "on my way to the gym," "I just got here," or
+   "ready to train." Those phrases alone do not express workout tracking, history, progress,
    or saved-location-management intent.
 2. Call `workout_track` immediately when the user explicitly asks to start, resume, or
    record a workout, or unambiguously says that a workout is already underway. Use the
@@ -95,15 +98,15 @@ the confirmed result says the removal was applied; `no_change` means nothing was
    `workflow_expired` mean that nothing was applied; follow `next_action`. Summarize applied
    exercise, load, unit, and reps briefly.
 7. Finish a workout only when the user explicitly asks to finish or end it. Phrases such as
-   “that's good,” “next,” or “done with this exercise” do not by themselves finish the
+   "that's good," "next," or "done with this exercise" do not by themselves finish the
    workout.
 8. If a continuation or confirmation expires, preserve the accepted user input, prepare
    the change again, and obtain any newly required confirmation. Never report the expired
    change as applied.
 
-When a spoken quantity is structurally ambiguous—such as “85 kilos for eight sets” after
-one set—confirm the likely interpretation before writing it. Do not discard the values that
-were already clear.
+When a spoken quantity is structurally ambiguous, such as "85 kilos for eight sets" after
+one set, confirm the likely interpretation before writing it. Do not discard the values
+that were already clear.
 
 ## Keep responses workout-paced
 

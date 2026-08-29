@@ -16,7 +16,7 @@ EVALS_ROOT = PLUGIN_ROOT / "evals"
 CHANGELOG_PATH = PLUGIN_ROOT / "CHANGELOG.md"
 REVIEW_ROOT = PLUGIN_ROOT / "review"
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -26,9 +26,9 @@ MCP_URL = (
     else "https://mcp.goodset.app/mcp"
 )
 DESCRIPTION = (
-    "Staging build: track, resume, finish, and recall strength workouts with GoodSet."
+    "Staging build: track, resume, finish, and recall workouts with GoodSet."
     if IS_STAGING
-    else "Track, resume, finish, and recall strength workouts with GoodSet."
+    else "Track, resume, finish, and recall workouts with GoodSet."
 )
 
 
@@ -221,20 +221,39 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
     def test_skill_activates_for_transcript_language(self) -> None:
         skill = (SKILL_ROOT / "SKILL.md").read_text()
         description = frontmatter_value(skill, "description")
-        required_phrases = (
+        when_to_use = frontmatter_value(skill, "when_to_use")
+        body = skill.split("---", 2)[2]
+        required_description_phrases = (
             "explicitly chooses GoodSet",
+            "record, log, track, continue, or finish a workout, lift, or run",
             "help recording",
             "completed weight or reps",
             "personal records",
             "corrects or removes a logged set",
+            "Do not activate from bare travel, arrival, or readiness phrases",
+            "asks for another app",
+        )
+        required_when_to_use_phrases = (
             "Good Set",
             "Good Sets",
-            "Do not activate from bare travel, arrival, or readiness phrases",
+            "log my workout",
+            "lift last time",
+        )
+        required_body_phrases = (
             "hypothetical future workout plans",
+            "gym logistics",
+            "general fitness advice",
+            "Honor an explicit request to use another app",
         )
         require_contract(
-            all(phrase in description for phrase in required_phrases),
+            all(phrase in description for phrase in required_description_phrases)
+            and all(phrase in when_to_use for phrase in required_when_to_use_phrases)
+            and all(phrase in body for phrase in required_body_phrases),
             "skill activation metadata lost required transcript language",
+        )
+        require_contract(
+            len(description) + len(when_to_use) <= 1536,
+            "combined description and when_to_use exceed the 1536-character listing cap",
         )
 
     def test_skill_has_no_scaffold_placeholders(self) -> None:

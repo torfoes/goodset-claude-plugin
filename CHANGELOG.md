@@ -3,6 +3,18 @@
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 
+## 1.1.0 — 2026-08-29
+
+- Broadened skill activation: trigger phrases now say workout, lift, or run
+  instead of strength workout, and cover the record, log, and track verbs.
+- Added the `when_to_use` frontmatter field with the "Good Set" spoken aliases,
+  body-part training days, and exercise-history phrasing.
+- Kept two routing negatives in the description (bare travel/arrival/readiness
+  phrases, requests for another app); moved hypothetical plans, gym logistics,
+  directions, and general fitness advice into the skill body.
+- Dropped the "strength" qualifier from the manifest description.
+- Plain-language pass over the skill body: straight quotes, no em dashes.
+
 ## 1.0.0 — 2026-08-29
 
 - First production release candidate for community-marketplace submission.
