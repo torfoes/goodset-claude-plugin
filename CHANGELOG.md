@@ -3,6 +3,12 @@
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 
+## 1.1.3 - 2026-08-30
+
+- Added a package-level marketplace manifest so the published mirror can be
+  added directly with `/plugin marketplace add torfoes/goodset-claude-plugin`
+  and installed as `goodset@goodset-claude-plugin`, as the README instructs.
+
 ## 1.1.2 - 2026-08-30
 
 - Made the package self-contained for the public distribution mirror: the

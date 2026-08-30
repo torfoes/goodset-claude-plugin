@@ -20,7 +20,7 @@ PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.1.2"
+VERSION = "1.1.3"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -120,6 +120,16 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
                 "staging must not carry marketplace submission collateral",
             )
             return
+
+        package_marketplace = json.loads(
+            (PLUGIN_ROOT / ".claude-plugin" / "marketplace.json").read_text()
+        )
+        require_contract(
+            package_marketplace["name"] == "goodset-claude-plugin"
+            and package_marketplace["plugins"][0]["name"] == "goodset"
+            and package_marketplace["plugins"][0]["source"] == "./",
+            "package marketplace manifest must expose goodset from the mirror root",
+        )
 
         metadata = json.loads((REVIEW_ROOT / "submission-metadata.json").read_text())
         cases = json.loads((REVIEW_ROOT / "submission-test-cases.json").read_text())

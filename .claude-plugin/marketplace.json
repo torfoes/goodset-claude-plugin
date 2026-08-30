@@ -1,0 +1,15 @@
+{
+  "name": "goodset-claude-plugin",
+  "description": "Public distribution marketplace for the GoodSet Claude Code plugin.",
+  "owner": {
+    "name": "GoodSet"
+  },
+  "plugins": [
+    {
+      "name": "goodset",
+      "source": "./",
+      "description": "Track, resume, finish, and recall workouts with GoodSet.",
+      "category": "Health & Fitness"
+    }
+  ]
+}
