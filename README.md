@@ -2,7 +2,7 @@
 
 This package adds one focused Claude Code skill for discovering and operating the existing
 GoodSet MCP workout capability. It is a host adapter: workout state, authentication,
-authorization, validation, confirmation, and persistence remain in `apps/backend`.
+authorization, validation, confirmation, and persistence remain in the GoodSet backend.
 
 ## Source status
 
@@ -12,35 +12,47 @@ discovery skill with the GoodSet production MCP server declared in `.mcp.json` a
 package: Claude Code detects that the server requires auth from its 401/403 response and
 runs the OAuth flow itself (`/mcp` → select `goodset` → authenticate).
 
-Day-to-day iteration happens in the staging sibling `plugins/anthropic/goodset-staging/`
-(bound to `mcp.staging.goodset.app`); promote proven changes here by copying `skills/`,
-`evals/`, and `tests/` (a contract test asserts the two trees stay in sync). Do not add a
-localhost URL, tunnel credential, API key, OAuth secret, or placeholder app ID to this
-package.
+This package is developed in the GoodSet monorepo at `plugins/anthropic/goodset/` and
+published to the public distribution mirror `torfoes/goodset-claude-plugin`, where it sits
+at the repository root. In the monorepo, day-to-day iteration happens in the staging
+sibling `plugins/anthropic/goodset-staging/` (bound to `mcp.staging.goodset.app`); promote
+proven changes here by copying `skills/`, `evals/`, and `tests/` (a contract test asserts
+the two trees stay in sync). Do not add a localhost URL, tunnel credential, API key, OAuth
+secret, or placeholder app ID to this package.
 
 ## Validate
 
-From the repository root:
+From this package's root directory (works in both the monorepo and the published mirror):
 
 ```bash
-claude plugin validate plugins/anthropic/goodset --strict
-python3 -m unittest discover -s plugins/anthropic/goodset/tests
+claude plugin validate . --strict
+python3 -m unittest discover -s tests
 ```
 
-CI runs the same checks via `.github/workflows/ci.yml`.
+The contract tests skip the monorepo-only checks (staging sync, local marketplace, publish
+workflow) when the package is tested standalone. Monorepo CI runs the full checks via
+`.github/workflows/ci.yml`.
 
 The activation eval suite under `evals/` mirrors the OpenAI plugin's `evals.json` in the
 `claude plugin eval` format (one `prompt.md` plus an LLM grader per case). The eval runner
 is in early access; when it is enabled for the organization, run it with:
 
 ```bash
-claude plugin eval plugins/anthropic/goodset
+claude plugin eval .
 ```
 
-## Install locally
+## Install
 
-The repository marketplace at `.claude-plugin/marketplace.json` exposes this package as
-`goodset`. From a checkout:
+From the public distribution mirror:
+
+```bash
+claude
+/plugin marketplace add torfoes/goodset-claude-plugin
+/plugin install goodset@goodset-claude-plugin
+```
+
+In the monorepo, the local marketplace at `.claude-plugin/marketplace.json` exposes this
+package as `goodset` instead:
 
 ```bash
 claude

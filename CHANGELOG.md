@@ -3,6 +3,15 @@
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 
+## 1.1.2 - 2026-08-30
+
+- Made the package self-contained for the public distribution mirror: the
+  contract tests now derive the plugin identity from the manifest and skip the
+  monorepo-only checks (staging sync, local marketplace, publish workflow) when
+  the package is tested standalone.
+- Rewrote the README validation and installation instructions to work from the
+  package root in both the monorepo and the published mirror.
+
 ## 1.1.1 - 2026-08-30
 
 - Pointed marketplace submission metadata at the public distribution mirror and

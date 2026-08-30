@@ -4,11 +4,12 @@ import unittest
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
-REPO_ROOT = PLUGIN_ROOT.parents[2]
-PLUGIN_NAME = PLUGIN_ROOT.name
-IS_STAGING = PLUGIN_NAME == "goodset-staging"
-SIBLING_ROOT = PLUGIN_ROOT.with_name("goodset" if IS_STAGING else "goodset-staging")
 MANIFEST_PATH = PLUGIN_ROOT / ".claude-plugin" / "plugin.json"
+PLUGIN_NAME = json.loads(MANIFEST_PATH.read_text())["name"]
+IS_STAGING = PLUGIN_NAME == "goodset-staging"
+IN_MONOREPO = PLUGIN_ROOT.parent.name == "anthropic"
+REPO_ROOT = PLUGIN_ROOT.parents[2] if IN_MONOREPO else PLUGIN_ROOT
+SIBLING_ROOT = PLUGIN_ROOT.with_name("goodset" if IS_STAGING else "goodset-staging")
 MCP_CONFIG_PATH = PLUGIN_ROOT / ".mcp.json"
 SKILL_ROOT = PLUGIN_ROOT / "skills" / "track-workout"
 MARKETPLACE_PATH = REPO_ROOT / ".claude-plugin" / "marketplace.json"
@@ -19,7 +20,7 @@ PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -98,6 +99,11 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             True,
         )
         require_contract(actual_contract == expected_contract, "manifest identity changed")
+        require_contract(
+            PLUGIN_NAME in {"goodset", "goodset-staging"}
+            and (not IN_MONOREPO or PLUGIN_ROOT.name == PLUGIN_NAME),
+            "manifest name must be a known plugin and match its monorepo directory",
+        )
 
     def test_changelog_records_the_released_version(self) -> None:
         changelog = CHANGELOG_PATH.read_text()
@@ -146,6 +152,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             "marketplace submission collateral changed or is incomplete",
         )
 
+    @unittest.skipUnless(IN_MONOREPO, "publish workflow lives only in the monorepo")
     def test_publish_workflow_removes_generated_python_files(self) -> None:
         workflow = PUBLISH_WORKFLOW_PATH.read_text()
         required_cleanup_commands = (
@@ -186,6 +193,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             "MCP config contains credential material",
         )
 
+    @unittest.skipUnless(IN_MONOREPO, "the local marketplace lives only in the monorepo")
     def test_repo_marketplace_surfaces_both_environments(self) -> None:
         marketplace = json.loads(MARKETPLACE_PATH.read_text())
         entries = {entry["name"]: entry for entry in marketplace["plugins"]}
@@ -220,6 +228,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             "skill tool prefix does not match this plugin's name",
         )
 
+    @unittest.skipUnless(IN_MONOREPO, "the staging sibling lives only in the monorepo")
     def test_environments_stay_in_sync(self) -> None:
         def normalized_tree(root: Path) -> dict[str, str]:
             files = {}
