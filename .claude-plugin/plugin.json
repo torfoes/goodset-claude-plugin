@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "goodset",
   "displayName": "GoodSet",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Track, resume, finish, and recall workouts with GoodSet.",
   "author": {
     "name": "GoodSet",

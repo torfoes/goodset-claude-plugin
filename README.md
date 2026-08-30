@@ -27,7 +27,7 @@ claude plugin validate plugins/anthropic/goodset --strict
 python3 -m unittest discover -s plugins/anthropic/goodset/tests
 ```
 
-CI runs the same checks via `.github/workflows/anthropic-plugin-ci.yml`.
+CI runs the same checks via `.github/workflows/ci.yml`.
 
 The activation eval suite under `evals/` mirrors the OpenAI plugin's `evals.json` in the
 `claude plugin eval` format (one `prompt.md` plus an LLM grader per case). The eval runner

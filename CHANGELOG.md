@@ -3,6 +3,12 @@
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 
+## 1.1.1 - 2026-08-30
+
+- Pointed marketplace submission metadata at the public distribution mirror and
+  its repository root.
+- Excluded generated Python cache files from mirror releases.
+
 ## 1.1.0 — 2026-08-29
 
 - Broadened skill activation: trigger phrases now say workout, lift, or run

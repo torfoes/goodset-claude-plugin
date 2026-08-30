@@ -15,8 +15,11 @@ MARKETPLACE_PATH = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 EVALS_ROOT = PLUGIN_ROOT / "evals"
 CHANGELOG_PATH = PLUGIN_ROOT / "CHANGELOG.md"
 REVIEW_ROOT = PLUGIN_ROOT / "review"
+PUBLISH_WORKFLOW_PATH = (
+    REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
+)
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -119,6 +122,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             metadata["display_name"],
             metadata["category"],
             metadata["website_url"],
+            metadata["distribution"]["source_repository"],
             metadata["distribution"]["plugin_path"],
             cases["schema_version"],
             bool(cases["positive"]),
@@ -130,7 +134,8 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             "GoodSet",
             "Health & Fitness",
             "https://goodset.app",
-            "plugins/anthropic/goodset",
+            DISTRIBUTION_REPOSITORY,
+            ".",
             1,
             True,
             True,
@@ -139,6 +144,20 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
         require_contract(
             actual_contract == expected_contract,
             "marketplace submission collateral changed or is incomplete",
+        )
+
+    def test_publish_workflow_removes_generated_python_files(self) -> None:
+        workflow = PUBLISH_WORKFLOW_PATH.read_text()
+        required_cleanup_commands = (
+            "--exclude .git",
+            "--exclude='__pycache__/'",
+            "--exclude='*.py[cod]'",
+            "find mirror -type f \\( -name '*.pyc' -o -name '*.pyo' \\) -delete",
+            "find mirror -depth -type d -name __pycache__ -empty -delete",
+        )
+        require_contract(
+            all(command in workflow for command in required_cleanup_commands),
+            "Claude mirror publishing can retain generated Python files",
         )
 
     def test_plugin_declares_environment_mcp_server(self) -> None:

@@ -20,7 +20,7 @@
   ],
   "distribution": {
     "marketplace": "anthropics/claude-plugins-community",
-    "source_repository": "https://github.com/torfoes/goodset",
-    "plugin_path": "plugins/anthropic/goodset"
+    "source_repository": "https://github.com/torfoes/goodset-claude-plugin",
+    "plugin_path": "."
   }
 }
