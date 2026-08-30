@@ -20,10 +20,11 @@ PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.1.3"
+VERSION = "1.1.4"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
+PUBLISHER_NAME = "Treetap LLC"
 MCP_URL = (
     "https://mcp.staging.goodset.app/mcp"
     if IS_STAGING
@@ -89,7 +90,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             DISPLAY_NAME,
             VERSION,
             DESCRIPTION,
-            "GoodSet",
+            PUBLISHER_NAME,
             HOMEPAGE,
             HOMEPAGE,
             "MIT",
@@ -126,6 +127,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
         )
         require_contract(
             package_marketplace["name"] == "goodset-claude-plugin"
+            and package_marketplace["owner"]["name"] == PUBLISHER_NAME
             and package_marketplace["plugins"][0]["name"] == "goodset"
             and package_marketplace["plugins"][0]["source"] == "./",
             "package marketplace manifest must expose goodset from the mirror root",
@@ -136,6 +138,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
         actual_contract = (
             metadata["schema_version"],
             metadata["display_name"],
+            metadata["developer_name"],
             metadata["category"],
             metadata["website_url"],
             metadata["distribution"]["source_repository"],
@@ -148,6 +151,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
         expected_contract = (
             1,
             "GoodSet",
+            PUBLISHER_NAME,
             "Health & Fitness",
             "https://goodset.app",
             DISTRIBUTION_REPOSITORY,
@@ -224,7 +228,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
         expected_contract = (
             "goodset-local",
             "Local development marketplace for the GoodSet Claude Code plugin.",
-            "GoodSet",
+            PUBLISHER_NAME,
             {"goodset", "goodset-staging"},
             expected_entry,
             True,

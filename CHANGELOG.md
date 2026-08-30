@@ -3,6 +3,11 @@
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 
+## 1.1.4 - 2026-08-30
+
+- Identified Treetap LLC as the plugin publisher while keeping GoodSet as the
+  product name.
+
 ## 1.1.3 - 2026-08-30
 
 - Added a package-level marketplace manifest so the published mirror can be

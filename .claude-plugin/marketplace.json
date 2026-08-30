@@ -2,7 +2,7 @@
   "name": "goodset-claude-plugin",
   "description": "Public distribution marketplace for the GoodSet Claude Code plugin.",
   "owner": {
-    "name": "GoodSet"
+    "name": "Treetap LLC"
   },
   "plugins": [
     {
