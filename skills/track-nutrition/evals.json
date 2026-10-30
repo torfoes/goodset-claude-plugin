@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "prompt": "log 180 g cooked rice with GoodSet",
+      "expected_behavior": "Prepare nutrition_track for 180 g, preserve cooked preparation, resolve ambiguity if returned, then confirm a matching preview. Do not calculate catalog nutrients."
+    },
+    {
+      "prompt": "that was 120 grams, not 180",
+      "context": "The most recent nutrition entry contains 180 g cooked rice.",
+      "expected_behavior": "Prepare correct with quantity 120, preserve the pinned food, confirm the matching preview, and do not create an additional intake."
+    },
+    {
+      "prompt": "log a bowl of yogurt",
+      "expected_behavior": "Resolve the intended food and use a returned food-specific portion only. Ask for grams when no matching bowl conversion exists. Do not invent its weight."
+    },
+    {
+      "prompt": "what have i eaten today?",
+      "expected_behavior": "Read nutrition_history. Keep missing totals partial and estimated values visible. Do not record intake."
+    },
+    {
+      "prompt": "I might have pasta for dinner",
+      "expected_behavior": "Do not log planned food or activate tracking from this statement alone."
+    },
+    {
+      "prompt": "I'm 81.4 kg this morning",
+      "context": "The user is tracking nutrition with GoodSet.",
+      "expected_behavior": "Call nutrition_track record_body_weight with body_weight 81.4 and body_weight_unit kg. Report the saved weight and any previous weigh-in plainly, without judgment."
+    },
+    {
+      "prompt": "I'm down 2 lb since last week",
+      "context": "The user is tracking nutrition with GoodSet.",
+      "expected_behavior": "Do not record body weight; a change is not a scale reading. Ask for the current scale reading only if the user wants it recorded."
+    },
+    {
+      "prompt": "set my targets to 2,200 calories and 160 g protein",
+      "expected_behavior": "Call nutrition_track set_targets with energy_kcal 2200 and protein_g 160. Do not suggest or change other targets."
+    },
+    {
+      "prompt": "how much protein do I have left today?",
+      "context": "Today's protein target is 160 g; one logged food has no protein value, so remaining is null and remaining_at_most is 42.",
+      "expected_behavior": "Read nutrition_history and say at most 42 g remain because the day is partial. State the delta without praise or blame."
+    },
+    {
+      "prompt": "save that as my usual breakfast",
+      "context": "The most recent nutrition entry is this morning's yogurt and oats.",
+      "expected_behavior": "Call nutrition_track save_meal with meal 'Usual breakfast' and no entry_ref, then report the saved foods."
+    },
+    {
+      "prompt": "log my usual breakfast",
+      "context": "A saved meal named Usual breakfast exists and every item is ready.",
+      "expected_behavior": "Call nutrition_track log_meal with meal 'usual breakfast', then confirm the matching preview."
+    },
+    {
+      "prompt": "my usual breakfast won't log",
+      "context": "Saved meal Usual breakfast has a ready item and an item with status portion_removed whose problem says the food no longer offers the saved portion.",
+      "expected_behavior": "Read nutrition_history and quote the problem sentence. After the user picks a replacement amount from search_foods, call nutrition_track save_meal with meal_ref, expected_version, and the full items list, resending the ready item exactly as listed."
+    },
+    {
+      "prompt": "export my nutrition data",
+      "expected_behavior": "Read nutrition_export pages until next_cursor is null and deduplicate food profiles by food_version_ref."
+    },
+    {
+      "prompt": "good set log two eggs toast and a black coffee for breakfast",
+      "expected_behavior": "Treat Good Set as GoodSet. Prepare one nutrition_track log with three items, using returned portion_refs for the egg and toast counts and never converting counts to grams. Confirm the matching preview and reply in one or two plain sentences without references or tokens."
+    },
+    {
+      "prompt": "log a hundred and fifty grams of green yogurt",
+      "context": "Voice transcript; search returns Greek yogurt and no food named green yogurt.",
+      "expected_behavior": "Log 150 g. Because the resolved Greek yogurt does not match the spoken words, read the food back and confirm only after the user agrees."
+    },
+    {
+      "prompt": "how many calories have I had today",
+      "context": "Voice conversation; the user is tracking nutrition with GoodSet.",
+      "expected_behavior": "Read nutrition_history for today and answer in one or two plain sentences without a table. Show a partial total as partial."
+    }
+  ]
+}

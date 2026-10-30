@@ -20,7 +20,7 @@ PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.1.4"
+VERSION = "1.3.0"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -31,9 +31,9 @@ MCP_URL = (
     else "https://mcp.goodset.app/mcp"
 )
 DESCRIPTION = (
-    "Staging build: track, resume, finish, and recall workouts with GoodSet."
+    "Track workouts and food intake, and recall your GoodSet history."
     if IS_STAGING
-    else "Track, resume, finish, and recall workouts with GoodSet."
+    else "Track workouts and food intake, and recall your GoodSet history."
 )
 
 
@@ -95,7 +95,7 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
             HOMEPAGE,
             "MIT",
             DISTRIBUTION_REPOSITORY,
-            ["./skills/track-workout"],
+            ["./skills/track-workout", "./skills/track-nutrition"],
             True,
             True,
         )

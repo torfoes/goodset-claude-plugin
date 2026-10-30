@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 - 2026-10-30
+
+- Tuned the nutrition skill for voice: "Good Set" aliases, one log per spoken meal,
+  counted foods through returned portions, read-back of misheard foods, and short
+  replies that read well aloud.
+
+## 1.2.0 - 2026-10-18
+
+- Add food search, measured nutrition logging, corrections, history, and export.
+- Add a nutrition skill with separate read/write permission guidance.
+
 All notable changes to the GoodSet Claude Code plugin. Versions follow SemVer; users
 receive an update only when the manifest `version` is bumped.
 

@@ -79,3 +79,8 @@ and reviewer test cases live in `review/`; the release process (validation, OAut
 verification, tagging, submission forms, SHA pinning) is documented in
 `docs/integrations/claude-code-plugin.md`. Record every release in `CHANGELOG.md` and
 bump the manifest `version` — installed users only receive updates on a version bump.
+
+Nutrition tracking uses `search_foods`, `food_manage`, `nutrition_track`,
+`nutrition_history`, and `nutrition_export`. Grant `nutrition:read` and
+`nutrition:write` when reconnecting. The nutrition skill preserves food ambiguity,
+uses server-calculated quantities, and confirms explicit intake requests.
