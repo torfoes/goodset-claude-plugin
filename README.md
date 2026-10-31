@@ -14,10 +14,10 @@ runs the OAuth flow itself (`/mcp` → select `goodset` → authenticate).
 
 This package is developed in the GoodSet monorepo at `plugins/anthropic/goodset/` and
 published to the public distribution mirror `torfoes/goodset-claude-plugin`, where it sits
-at the repository root. In the monorepo, day-to-day iteration happens in the staging
-sibling `plugins/anthropic/goodset-staging/` (bound to `mcp.staging.goodset.app`); promote
-proven changes here by copying `skills/`, `evals/`, and `tests/` (a contract test asserts
-the two trees stay in sync). Do not add a localhost URL, tunnel credential, API key, OAuth
+at the repository root. In the monorepo, the staging sibling
+`plugins/anthropic/goodset-staging/` (bound to `mcp.staging.goodset.app`) is rendered from
+this package by `plugins/anthropic/staging-overlay.json`. Edit this package; render the
+staging sibling with `make plugins-render` (CI fails if the render is stale). Do not add a localhost URL, tunnel credential, API key, OAuth
 secret, or placeholder app ID to this package.
 
 ## Validate

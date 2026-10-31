@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.1 - 2026-10-31
+
+- Listed food tracking in the marketplace submission copy and added nutrition review
+  cases: logging a spoken count through a returned portion, recalling today's intake,
+  and declining planned meals and diet advice.
+- No skill or MCP configuration changes.
+
 ## 1.3.0 - 2026-10-30
 
 - Tuned the nutrition skill for voice: "Good Set" aliases, one log per spoken meal,

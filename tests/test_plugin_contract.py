@@ -1,5 +1,7 @@
 import json
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -9,18 +11,23 @@ PLUGIN_NAME = json.loads(MANIFEST_PATH.read_text())["name"]
 IS_STAGING = PLUGIN_NAME == "goodset-staging"
 IN_MONOREPO = PLUGIN_ROOT.parent.name == "anthropic"
 REPO_ROOT = PLUGIN_ROOT.parents[2] if IN_MONOREPO else PLUGIN_ROOT
-SIBLING_ROOT = PLUGIN_ROOT.with_name("goodset" if IS_STAGING else "goodset-staging")
+RENDER_SCRIPT_PATH = REPO_ROOT / "scripts" / "render-plugin-staging.py"
 MCP_CONFIG_PATH = PLUGIN_ROOT / ".mcp.json"
 SKILL_ROOT = PLUGIN_ROOT / "skills" / "track-workout"
 MARKETPLACE_PATH = REPO_ROOT / ".claude-plugin" / "marketplace.json"
 EVALS_ROOT = PLUGIN_ROOT / "evals"
+TOOL_CATALOG_PATH = (
+    REPO_ROOT / "apps" / "backend" / "tests" / "contract" / "mcp" / "goldens" / "tool_schemas.json"
+)
+# Backticked skill identifiers that share a tool prefix but name a field or outcome.
+NON_TOOL_SKILL_TOKENS = frozenset({"training_location", "food_unavailable"})
 CHANGELOG_PATH = PLUGIN_ROOT / "CHANGELOG.md"
 REVIEW_ROOT = PLUGIN_ROOT / "review"
 PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"
@@ -40,6 +47,43 @@ DESCRIPTION = (
 def require_contract(condition: bool, message: str) -> None:
     if not condition:
         raise AssertionError(message)
+
+
+def cited_tool_names(skill: str, tool_catalog: set[str]) -> set[str]:
+    """Return backticked identifiers in a skill that are shaped like MCP tool names."""
+    tool_prefixes = {name.split("_", 1)[0] for name in tool_catalog}
+    return {
+        token
+        for token in re.findall(r"`([a-z]+(?:_[a-z]+)*)`", skill)
+        if token.split("_", 1)[0] in tool_prefixes
+        and not token.endswith("_ref")
+        and token not in NON_TOOL_SKILL_TOKENS
+    }
+
+
+def behaviour_eval_problems(document: object) -> list[str]:
+    """Validate a skill's prompt/expected-behaviour eval suite (schema_version 1)."""
+    if not isinstance(document, dict) or set(document) != {"schema_version", "cases"}:
+        return ["suite must contain exactly schema_version and cases"]
+    if document["schema_version"] != 1:
+        return ["schema_version must be 1"]
+    cases = document["cases"]
+    if not isinstance(cases, list) or not cases:
+        return ["cases must be a non-empty list"]
+    problems = []
+    prompts = []
+    for index, case in enumerate(cases):
+        if not isinstance(case, dict) or not {"prompt", "expected_behavior"} <= set(case):
+            problems.append(f"case {index} needs prompt and expected_behavior")
+            continue
+        if not set(case) <= {"prompt", "context", "expected_behavior"}:
+            problems.append(f"case {index} has unknown keys")
+        if not all(isinstance(value, str) and value.strip() for value in case.values()):
+            problems.append(f"case {index} values must be non-empty strings")
+        prompts.append(case["prompt"])
+    if len(prompts) != len(set(prompts)):
+        problems.append("prompts must be unique")
+    return problems
 
 
 def frontmatter_value(markdown: str, key: str) -> str:
@@ -244,21 +288,47 @@ class GoodSetClaudePluginContractTest(unittest.TestCase):
 
     @unittest.skipUnless(IN_MONOREPO, "the staging sibling lives only in the monorepo")
     def test_environments_stay_in_sync(self) -> None:
-        def normalized_tree(root: Path) -> dict[str, str]:
-            files = {}
-            for subtree in ("skills", "evals", "tests"):
-                for path in sorted((root / subtree).rglob("*")):
-                    if path.is_file() and "__pycache__" not in path.parts:
-                        files[str(path.relative_to(root))] = path.read_text().replace(
-                            "goodset-staging", "goodset"
-                        )
-            return files
-
-        require_contract(
-            normalized_tree(PLUGIN_ROOT) == normalized_tree(SIBLING_ROOT),
-            "staging and production plugin content diverged; promote by copying "
-            "skills/, evals/, and tests/ between the two trees",
+        completed = subprocess.run(
+            [sys.executable, str(RENDER_SCRIPT_PATH), "--check", "--vendor", "anthropic"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
+        require_contract(
+            completed.returncode == 0,
+            "the staging package is not the render of the production package; edit "
+            "plugins/anthropic/goodset and run `make plugins-render`\n"
+            + completed.stdout
+            + completed.stderr,
+        )
+
+    @unittest.skipUnless(IN_MONOREPO, "the MCP catalog golden lives only in the monorepo")
+    def test_skills_cite_only_tools_in_the_mcp_catalog(self) -> None:
+        tool_catalog = set(json.loads(TOOL_CATALOG_PATH.read_text()))
+        for skill_path in sorted((PLUGIN_ROOT / "skills").glob("*/SKILL.md")):
+            unknown = cited_tool_names(skill_path.read_text(), tool_catalog) - tool_catalog
+            require_contract(
+                not unknown,
+                f"{skill_path.parent.name} cites tools missing from the MCP catalog: "
+                f"{sorted(unknown)}",
+            )
+
+    def test_every_skill_has_a_valid_eval_suite(self) -> None:
+        skill_roots = sorted(path.parent for path in (PLUGIN_ROOT / "skills").glob("*/SKILL.md"))
+        require_contract(bool(skill_roots), "the package declares no skills")
+        for skill_root in skill_roots:
+            behaviour_suite = skill_root / "evals.json"
+            if behaviour_suite.is_file():
+                problems = behaviour_eval_problems(json.loads(behaviour_suite.read_text()))
+                require_contract(
+                    not problems, f"{skill_root.name} evals.json is invalid: {problems}"
+                )
+            else:
+                require_contract(
+                    skill_root.name == "track-workout" and EVALS_ROOT.is_dir(),
+                    f"{skill_root.name} has no eval suite",
+                )
 
     def test_skill_activates_for_transcript_language(self) -> None:
         skill = (SKILL_ROOT / "SKILL.md").read_text()

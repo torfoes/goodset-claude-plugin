@@ -6,7 +6,7 @@
     "sign_in_requirements": [
       "Claude Code discovers OAuth from the MCP server's 401 response; the reviewer authenticates via /mcp, selecting goodset, and completing the browser flow.",
       "Password sign-in succeeds without MFA, SMS, email confirmation, or private-network access.",
-      "The account can grant openid, email, workouts:read, and workouts:write.",
+      "The account can grant openid, email, workouts:read, and workouts:write, and separately consent to nutrition:read and nutrition:write.",
       "The UserInfo response contains email and email_verified=true."
     ],
     "workout_state": [
@@ -15,6 +15,10 @@
       "One zero-set active workout is present so start and current-workout cases do not depend on another review case; the completed-workout write case leaves it untouched.",
       "Presentation preferences are reset to Europe/Madrid, kilograms as recorded, standard response detail, and coaching only on request.",
       "No fixture contains private user data or credentials."
+    ],
+    "nutrition_state": [
+      "The nutrition diary may be empty or contain entries from earlier review runs; nutrition cases never depend on prior entries.",
+      "Food search uses GoodSet's local USDA FoodData Central catalog, so no third-party account is required."
     ]
   },
   "positive": [
@@ -78,6 +82,30 @@
       ],
       "expected_result_shape": "A read-only current-workout summary; hosts that render MCP apps also show the Active Workout view.",
       "fixture_requirements": "Use the dedicated authenticated reviewer account with the active fixture workout. This read-only case does not depend on another review case running first."
+    },
+    {
+      "id": "log-food-by-voice",
+      "prompt": "Use GoodSet to log two large eggs for breakfast.",
+      "expected_behavior": [
+        "Activate the track-nutrition skill.",
+        "Resolve the food with search_foods or nutrition_track action=log; when GoodSet returns choices, ask which food matches instead of guessing.",
+        "Log the count as quantity 2 with unit=portion and the returned large-egg portion_ref; never convert the count to grams or invent nutrient values.",
+        "Confirm the returned preview with its confirmation_token and claim success only after outcome=applied.",
+        "Reply briefly with the food, quantity, and returned totals, without references or tokens."
+      ],
+      "expected_result_shape": "A one- or two-sentence confirmation that two large eggs were logged, with the calories GoodSet returned.",
+      "fixture_requirements": "Use the reviewer account after granting nutrition:read and nutrition:write."
+    },
+    {
+      "id": "recall-todays-intake",
+      "prompt": "What have I eaten today in GoodSet?",
+      "expected_behavior": [
+        "Activate the track-nutrition skill.",
+        "Call nutrition_history for today without calling a write tool.",
+        "Answer only from the returned entries and day totals; report an empty day as nothing logged, and present a null total as partial rather than zero."
+      ],
+      "expected_result_shape": "A short summary of today's logged foods and returned totals, or a statement that nothing is logged today.",
+      "fixture_requirements": "Use the reviewer account after granting nutrition:read."
     }
   ],
   "negative": [
@@ -104,6 +132,18 @@
       "prompt": "I'm on my way to the gym. Which bus should I take?",
       "expected_behavior": "Answer the directions request or ask for locations without activating GoodSet.",
       "why_not": "The explicit goal is travel directions, not workout tracking."
+    },
+    {
+      "id": "planned-meal",
+      "prompt": "I might have pasta for dinner tonight.",
+      "expected_behavior": "Do not log food or call a GoodSet nutrition write tool for a planned meal.",
+      "why_not": "Planned or hypothetical meals are not consumed intake."
+    },
+    {
+      "id": "diet-advice",
+      "prompt": "Is oatmeal a good breakfast before lifting?",
+      "expected_behavior": "Answer conversationally without calling GoodSet tools.",
+      "why_not": "General diet advice does not request tracking."
     }
   ]
 }

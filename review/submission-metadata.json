@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "display_name": "GoodSet",
-  "short_description": "Track and recall workouts",
-  "long_description": "Track completed strength sets, view your current workout, and recall workout history with GoodSet.",
+  "short_description": "Track workouts and food intake",
+  "long_description": "Track completed strength sets and food intake, view your current workout, and recall workout history, progress, and daily nutrition with GoodSet.",
   "developer_name": "Treetap LLC",
   "category": "Health & Fitness",
   "capabilities": [
     "Track completed strength sets",
     "View the current workout",
-    "Recall workout history and progress"
+    "Recall workout history and progress",
+    "Log food quantities and recall daily nutrition"
   ],
   "website_url": "https://goodset.app",
   "support_url": "https://goodset.app/support",

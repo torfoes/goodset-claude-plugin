@@ -16,8 +16,9 @@ The GoodSet tools come from this plugin's bundled MCP server and appear with the
 
 ## Route the request
 
-- For a live workout start, resume, status check, completed set, or finish, use
-  `workout_track`.
+- For a live workout start, resume, completed set, or finish, use `workout_track`.
+  `action=open` is the supported resume and recovery operation. For a read-only request to
+  see or check the current workout, use `workout_current`.
 - For a correction to a logged set's measurements or note, use `workout_track` with
   `action=correct_set`. For a logged exercise occurrence assigned to the wrong exercise,
   use `action=correct_exercise`.
