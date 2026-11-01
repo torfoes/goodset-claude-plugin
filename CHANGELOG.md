@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.2 - 2026-11-01
+
+- Updated the reviewer cases for the tools-only GoodSet MCP server: an opened workout
+  is summarized from the returned active workout without a follow-up read, and no case
+  expects an Active Workout view.
+- No skill or MCP configuration changes.
+
 ## 1.3.1 - 2026-10-31
 
 - Listed food tracking in the marketplace submission copy and added nutrition review

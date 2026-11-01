@@ -28,9 +28,9 @@
       "expected_behavior": [
         "Activate the track-workout skill.",
         "Call workout_track with action=open.",
-        "Call workout_current after GoodSet returns an active workout."
+        "Reply from the returned active_workout without calling workout_current."
       ],
-      "expected_result_shape": "An active workout summary; hosts that render MCP apps also show the Active Workout view.",
+      "expected_result_shape": "An active workout summary with the current exercise and set counts.",
       "fixture_requirements": "Use the dedicated authenticated reviewer account with the active fixture workout; action=open recovers it."
     },
     {
@@ -80,7 +80,7 @@
         "Call workout_current without calling a mutation tool.",
         "Summarize the returned snapshot without mutating it."
       ],
-      "expected_result_shape": "A read-only current-workout summary; hosts that render MCP apps also show the Active Workout view.",
+      "expected_result_shape": "A read-only current-workout summary.",
       "fixture_requirements": "Use the dedicated authenticated reviewer account with the active fixture workout. This read-only case does not depend on another review case running first."
     },
     {
