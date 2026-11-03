@@ -73,6 +73,26 @@
       "prompt": "how many calories have I had today",
       "context": "Voice conversation; the user is tracking nutrition with GoodSet.",
       "expected_behavior": "Read nutrition_history for today and answer in one or two plain sentences without a table. Show a partial total as partial."
+    },
+    {
+      "prompt": "add a yogurt to my lunch",
+      "context": "The user already staged a banana for today's lunch in the GoodSet app, so the log preview lists the banana with added_via app and the yogurt with added_via assistant.",
+      "expected_behavior": "Call nutrition_track log with meal_slot lunch (it stages at 12 PM) and the yogurt. Read both staged foods back, including the banana added in GoodSet, and confirm only after the user agrees to log both."
+    },
+    {
+      "prompt": "actually leave the banana out",
+      "context": "The lunch preview lists a banana (added_via app) and a yogurt, each with a line_ref and revision.",
+      "expected_behavior": "Call nutrition_track unstage for the same hour (meal_slot lunch or hour 12), the banana's line_ref, and its revision as expected_version. Read back the remaining yogurt before confirming the new token."
+    },
+    {
+      "prompt": "yes, log it",
+      "context": "Confirming the lunch token returned draft_changed: the user added a salad in GoodSet after the preview, and nothing was recorded.",
+      "expected_behavior": "Do not report the meal as logged. Read the new list back, including the salad added in GoodSet, and confirm the new confirmation_token only if the user agrees."
+    },
+    {
+      "prompt": "oh and a coffee with that breakfast",
+      "context": "nutrition_track log staged two eggs for breakfast and has not been confirmed yet.",
+      "expected_behavior": "Call nutrition_track log again for breakfast with the eggs and the coffee as the full list, so the earlier foods are replaced rather than staged twice, then confirm the matching preview."
     }
   ]
 }

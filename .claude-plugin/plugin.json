@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "goodset",
   "displayName": "GoodSet",
-  "version": "1.3.2",
+  "version": "1.4.0",
   "description": "Track workouts and food intake, and recall your GoodSet history.",
   "author": {
     "name": "Treetap LLC",

@@ -27,7 +27,7 @@ PUBLISH_WORKFLOW_PATH = (
     REPO_ROOT / ".github" / "workflows" / "publish-claude-plugin.yml"
 )
 
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 DISPLAY_NAME = "GoodSet Staging" if IS_STAGING else "GoodSet"
 HOMEPAGE = "https://goodset.app"
 DISTRIBUTION_REPOSITORY = "https://github.com/torfoes/goodset-claude-plugin"

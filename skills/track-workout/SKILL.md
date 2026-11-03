@@ -17,13 +17,17 @@ The GoodSet tools come from this plugin's bundled MCP server and appear with the
 ## Route the request
 
 - For a live workout start, resume, completed set, or finish, use `workout_track`.
-  `action=open` is the supported resume and recovery operation. For a read-only request to
-  see or check the current workout, use `workout_current`.
+  `action=open` is the supported resume and recovery operation: it starts a workout or
+  returns the one in progress. When the user says right after a finish that they were not
+  done ("I wasn't done," "keep going"), use `action=reopen`. For a read-only request to see
+  or check the current workout, use `workout_current`.
 - For a correction to a logged set's measurements or note, use `workout_track` with
   `action=correct_set`. For a logged exercise occurrence assigned to the wrong exercise,
   use `action=correct_exercise`.
-- When the user asks to delete, remove, or undo the most recently logged set, use
-  `workout_track` with `action=remove_latest_set`.
+- When the user asks to delete, remove, or undo a logged set, use `workout_track` with
+  `action=remove_set`. Without `set_number` it removes the latest set; for another set,
+  pass the exercise and its `set_number`.
+- To change a finished workout, follow "Change a past workout" below.
 - For the user's last or previous workouts, training days, exercise history, loads,
   sets, or reps from a specific workout, use `find_workouts`. Use `workout_get` only
   when a returned public workout reference needs complete detail.
@@ -35,7 +39,9 @@ The GoodSet tools come from this plugin's bundled MCP server and appear with the
   place context or explicitly asks to manage saved training locations. A training location
   can be a gym, home setup, outdoor area, or another place; do not reduce it to a gym.
 - Use `workout_record_completed` only for an already-completed workout that is not the
-  active live workout.
+  active live workout and is not already in GoodSet.
+- For saved routines (a named plan of exercises and set targets), read them with
+  `workout_routine_find` and change them with `workout_routine_manage`.
 - Use `search_exercises` for personal-record and progress resolution, genuine discovery,
   or unresolved ambiguity. `workout_track` resolves ordinary exercise names itself.
 
@@ -50,10 +56,31 @@ sets already logged under it; it does not rename the exercise catalog entry. Fol
 returned exercise or occurrence disambiguation, then confirm the preview. Never add
 replacement sets to simulate a correction.
 
-Set removal also uses the confirmation flow. An explicit request to delete, remove, or undo
-the latest set authorizes confirmation only when the preview identifies the set the user
-meant. Do not turn removal into a correction with empty values. Report success only after
-the confirmed result says the removal was applied; `no_change` means nothing was removed.
+Set removal also uses the confirmation flow. In the workout in progress, an explicit
+request to delete, remove, or undo the latest set authorizes confirmation only when the
+preview identifies the set the user meant. Do not turn removal into a correction with empty
+values. Report success only after the confirmed result says the removal was applied;
+`no_change` means nothing was removed.
+
+## Keep saved routines as plans
+
+- A routine is a plan, never a record. Saving or editing one logs no sets; planned targets
+  are not completed work.
+- Save, rename, replace, or archive a routine with `workout_routine_manage` only when the
+  user explicitly asks. Those actions apply immediately: report the returned routine, do
+  not ask for confirmation again. To save the workout just finished, use
+  `action=save_workout` with its `workout_ref`. A target's `sets` counts identical
+  consecutive sets, so 3 sets of 80 kg x 6-8 is one entry with `sets` 3.
+- To train from a routine, resolve it with `workout_routine_find` (by name, or list them),
+  then call `workout_track` with `action=open` and its `routine_ref`. The result's
+  `next_planned_set` is the plan's next set: you may name it, but log only the sets the
+  user reports, with the values they report.
+- `name_conflict` means nothing was saved. Ask whether to use another name or to change
+  the existing routine; never overwrite it unasked.
+- Resolve each exercise with `search_exercises` before `create` or `replace_exercises`.
+  `replace_exercises` restates the whole plan; keep the exercises the user did not mention.
+- GoodSet shows previous sets and records; it does not suggest next weights. Do not invent
+  progression targets for a routine.
 
 ## Keep training locations optional
 
@@ -98,16 +125,35 @@ the confirmed result says the removal was applied; `no_change` means nothing was
    outcomes such as `invalid_input`, `conflict`, `version_conflict`, `not_found`, or
    `workflow_expired` mean that nothing was applied; follow `next_action`. Summarize applied
    exercise, load, unit, and reps briefly.
-7. Finish a workout only when the user explicitly asks to finish or end it. Phrases such as
-   "that's good," "next," or "done with this exercise" do not by themselves finish the
-   workout.
-8. If a continuation or confirmation expires, preserve the accepted user input, prepare
+7. When `open` or `add_sets` returns `outcome=recently_finished`, nothing was logged and
+   the user just finished a workout. Ask whether they are continuing it or starting a new
+   one; never choose for them. To continue, call `action=reopen`; for a new one, call
+   `action=open` with `new_workout=true`. Then resend any sets the user reported.
+8. Finish a workout only when the user's own words end the whole workout, such as "I'm
+   done for today." Finishing a set or an exercise is not finishing the workout; phrases
+   such as "that's good," "next," or "done with this exercise" do not finish it. If the
+   user says after a finish that they were not done, call `action=reopen`.
+9. If a continuation or confirmation expires, preserve the accepted user input, prepare
    the change again, and obtain any newly required confirmation. Never report the expired
    change as applied.
 
 When a spoken quantity is structurally ambiguous, such as "85 kilos for eight sets" after
 one set, confirm the likely interpretation before writing it. Do not discard the values
 that were already clear.
+
+## Change a past workout
+
+1. Find the workout with `find_workouts`.
+2. Call `workout_track` with its `workout_ref`, the exercise, and `add_sets`,
+   `correct_set`, `remove_set`, or `correct_exercise`. Pass `set_number` for a set and
+   `occurrence_number` when the exercise appears more than once. Take both from the
+   returned workout, using `workout_get` for full detail; never guess them.
+3. Read the prepared change back and confirm only after the user's explicit yes, even when
+   they asked for the change. An applied edit returns `outcome=edited`.
+
+Without `workout_ref`, a correction or removal targets the workout in progress. When none
+is in progress, it falls back to the workout just finished and needs the same explicit yes.
+Never use `workout_record_completed` to patch an existing workout.
 
 ## Keep responses workout-paced
 

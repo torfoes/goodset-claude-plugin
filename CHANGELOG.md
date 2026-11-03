@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0 - 2026-11-03
+
+- Saved routines: read them with `workout_routine_find`, save, rename, replace, or
+  archive them with `workout_routine_manage`, and start a live workout from one. A
+  routine is a plan; only sets the user reports are logged.
+- Change a past workout: add, correct, or remove sets in a finished workout by its
+  reference, always behind an explicit confirmation.
+- Reopen a just-finished workout when the user says they were not done, and ask before
+  continuing or starting a new one after a `recently_finished` outcome.
+- Set removal uses `remove_set`, optionally with a `set_number`, instead of
+  `remove_latest_set`.
+- Food logging stages into the same hourly meal list the GoodSet app shows, including
+  foods added in the app, with `unstage`, `discard`, and `draft_changed` handling.
+- Nutrition trends: weight, average intake, and targets over weeks or months through
+  `nutrition_history` `view` `trends`.
+- Added routine evals 25 and 26 and four meal-list nutrition evals.
+
 ## 1.3.2 - 2026-11-01
 
 - Updated the reviewer cases for the tools-only GoodSet MCP server: an opened workout
