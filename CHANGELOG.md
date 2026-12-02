@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.5.0 - 2026-12-02
+
+- Unfamiliar exercise names: when a name does not identify one exercise, Claude selects
+  the same movement under another name, asks one short question when the choices differ
+  in something the user did not say, or adds the exercise with `exercise_create` and says
+  so. Added evals 27 to 29.
+- Training locations: the workout skill no longer tells Claude to keep coordinates or
+  provider IDs. GoodSet's location tools take a name and an optional kind, and Claude
+  passes nothing else.
+- Added the GoodSet app icon and the privacy policy, terms of service, and support links
+  that Anthropic's directory reads from the manifest.
+- The published package now holds only what Claude loads or the listing shows: the
+  manifest, the marketplace entry, the MCP configuration, both skills, the icon, the
+  README, this changelog, and the license. Contract tests, eval cases, and review
+  collateral stay in GoodSet's own repository.
+- Rewrote the README for people who install the plugin. It says what to ask, what the
+  plugin sends to GoodSet, and how to install, sign in, and fix a broken connection.
+- No MCP configuration changes.
+
 ## 1.4.0 - 2026-11-03
 
 - Saved routines: read them with `workout_routine_find`, save, rename, replace, or

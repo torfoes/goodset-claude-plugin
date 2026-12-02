@@ -8,7 +8,7 @@
     {
       "name": "goodset",
       "source": "./",
-      "description": "Track, resume, finish, and recall workouts with GoodSet.",
+      "description": "Track workouts and food intake, and recall your GoodSet history.",
       "category": "Health & Fitness"
     }
   ]
