@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "goodset",
   "displayName": "GoodSet",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Track workouts and food intake, and recall your GoodSet history.",
   "author": {
     "name": "Treetap LLC",
@@ -11,7 +11,7 @@
   "homepage": "https://goodset.app",
   "license": "MIT",
   "repository": "https://github.com/torfoes/goodset-claude-plugin",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "privacyPolicyUrl": "https://goodset.app/privacy",
   "termsOfServiceUrl": "https://goodset.app/terms",
   "supportUrl": "https://goodset.app/support",

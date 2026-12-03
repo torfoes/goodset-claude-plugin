@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1 - 2026-12-02
+
+- Moved the icon into the manifest folder, where Anthropic's directory looks for it
+  first. The directory's validation asked for this.
+- No skill or MCP configuration changes.
+
 ## 1.5.0 - 2026-12-02
 
 - Unfamiliar exercise names: when a name does not identify one exercise, Claude selects
