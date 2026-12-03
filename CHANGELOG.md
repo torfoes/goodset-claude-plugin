@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 - 2026-12-02
+
+- Added a documentation link to the manifest. It points at this README, which
+  Anthropic's directory shows on the listing.
+- No skill or MCP configuration changes.
+
 ## 1.5.1 - 2026-12-02
 
 - Moved the icon into the manifest folder, where Anthropic's directory looks for it
